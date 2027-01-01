@@ -4,12 +4,12 @@
 <meta name="claude:search" content="A Bible reading tracker for phones, with a shelf of 66 book spines that fills in as you read. Tap chapters in a grid to log them by day, see the percentage read of the Old and New Testament, view a color calendar of chapters per day with colors you choose, and play a Wrapped style recap of any month or year. Large color header, rounded chapter tiles, bottom tabs. Also called a Bible reading log, checklist or habit tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0b3c5d"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b4332"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bible Tracker">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111416);--ink:light-dark(#14181b,#f1f3f4);--dim:light-dark(#5a646b,#a3adb3);--tile:light-dark(#eceff0,#262b2f);--line:light-dark(#dde2e4,#30363a);--c0:#a9d6e5;--c1:#4fa3c7;--c2:#1f6f9f;--c3:#0b3c5d;--t0:#000;--t1:#000;--t2:#fff;--t3:#fff}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111416);--ink:light-dark(#14181b,#f1f3f4);--dim:light-dark(#5a646b,#a3adb3);--tile:light-dark(#eceff0,#262b2f);--line:light-dark(#dde2e4,#30363a);--c0:#f9d3dd;--c1:#e59fb2;--c2:#4a7c59;--c3:#1b4332;--t0:#000;--t1:#000;--t2:#fff;--t3:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -76,7 +76,7 @@ details{border-bottom:1px solid var(--line)}summary{display:block;position:relat
 <script>{
 const S=[['Law',0,'Genesis 50,Exodus 40,Leviticus 27,Numbers 36,Deuteronomy 34'],['History',0,'Joshua 24,Judges 21,Ruth 4,1 Samuel 31,2 Samuel 24,1 Kings 22,2 Kings 25,1 Chronicles 29,2 Chronicles 36,Ezra 10,Nehemiah 13,Esther 10'],['Poetry & Wisdom',0,'Job 42,Psalms 150,Proverbs 31,Ecclesiastes 12,Song of Solomon 8'],['Major Prophets',0,'Isaiah 66,Jeremiah 52,Lamentations 5,Ezekiel 48,Daniel 12'],['Minor Prophets',0,'Hosea 14,Joel 3,Amos 9,Obadiah 1,Jonah 4,Micah 7,Nahum 3,Habakkuk 3,Zephaniah 3,Haggai 2,Zechariah 14,Malachi 4'],['Gospels & Acts',1,'Matthew 28,Mark 16,Luke 24,John 21,Acts 28'],["Paul's Letters",1,'Romans 16,1 Corinthians 16,2 Corinthians 13,Galatians 6,Ephesians 6,Philippians 4,Colossians 4,1 Thessalonians 5,2 Thessalonians 3,1 Timothy 6,2 Timothy 4,Titus 3,Philemon 1'],['General Letters',1,'Hebrews 13,James 5,1 Peter 5,2 Peter 3,1 John 5,2 John 1,3 John 1,Jude 1'],['Revelation',1,'Revelation 22']];
 const B=[];S.forEach(([,t,l],s)=>l.split(',').forEach(x=>{const k=x.lastIndexOf(' ');B.push({id:B.length+1,n:x.slice(0,k),c:+x.slice(k+1),s,t})}));
-const PRE={Tide:['#a9d6e5','#4fa3c7','#1f6f9f','#0b3c5d'],Olive:['#d3dda0','#9db358','#66802e','#364a15'],Ember:['#ffd08a','#f79a4b','#d9572b','#8c2318'],Plum:['#ddbfe8','#b07cc6','#7d4699','#45205c']};
+const PRE={Garden:['#f9d3dd','#e59fb2','#4a7c59','#1b4332'],Tide:['#a9d6e5','#4fa3c7','#1f6f9f','#0b3c5d'],Olive:['#d3dda0','#9db358','#66802e','#364a15'],Ember:['#ffd08a','#f79a4b','#d9572b','#8c2318'],Plum:['#ddbfe8','#b07cc6','#7d4699','#45205c']};
 // days are numbers like 20270101, always in the phone's local time
 const key=d=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),dt=k=>new Date(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100,12);
 const add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)},today=()=>key(new Date()),yr=k=>Math.floor(k/1e4),mo=k=>Math.floor(k/100)%100;
@@ -98,7 +98,7 @@ function slides(reads,p){const s=stats(reads,p),n=s.a.length;if(!n)return[];cons
  if(fin.length)o.push(['You finished',pl(fin.length,'book'),fin.slice(0,6).map(b=>b.n).join(', ')+(fin.length>6?' and '+(fin.length-6)+' more.':'.')]);return o}
 const ranges=l=>{const o=[];[...new Set(l)].sort((a,b)=>a-b).forEach(c=>{const z=o[o.length-1];z&&z[1]===c-1?z[1]=c:o.push([c,c])});return o.map(([a,b])=>a===b?a:a+'–'+b).join(', ')};
 const list=(reads,d)=>B.map(b=>[b,reads.filter(r=>r[2]===d&&r[0]===b.id).map(r=>r[1])]).filter(x=>x[1].length).map(([b,l])=>b.n+' '+ranges(l));
-function clean(o){const reads=o.reads.filter(r=>Array.isArray(r)&&B[r[0]-1]&&Number.isInteger(r[1])&&r[1]>0&&r[1]<=B[r[0]-1].c&&Number.isInteger(r[2])&&key(dt(r[2]))===r[2]).map(r=>r.slice(0,3)),g=o.g||{},ok=Array.isArray(g.c)&&g.c.length===4&&g.c.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&Array.isArray(g.m)&&g.m.length===4&&g.m.every((m,i)=>Number.isInteger(m)&&(i?m>g.m[i-1]:m===1));return{reads,g:ok?{c:[...g.c],m:[...g.m]}:{c:[...PRE.Tide],m:[1,3,5,8]}}}
+function clean(o){const reads=o.reads.filter(r=>Array.isArray(r)&&B[r[0]-1]&&Number.isInteger(r[1])&&r[1]>0&&r[1]<=B[r[0]-1].c&&Number.isInteger(r[2])&&key(dt(r[2]))===r[2]).map(r=>r.slice(0,3)),g=o.g||{},ok=Array.isArray(g.c)&&g.c.length===4&&g.c.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&Array.isArray(g.m)&&g.m.length===4&&g.m.every((m,i)=>Number.isInteger(m)&&(i?m>g.m[i-1]:m===1));const old=!g.v&&ok&&g.c.join()===PRE.Tide.join();return{reads,g:{v:2,c:ok&&!old?[...g.c]:[...PRE.Garden],m:ok?[...g.m]:[1,3,5,8]}}}
 if(typeof document==='undefined')globalThis.T={B,S,stats,streak,finished,slides,clean,pct,weeks,add,key,dt,ranges,list};else{
 const K='bibletracker.v1',$=i=>document.getElementById(i);let st=clean({reads:[]}),saved=true,pick=0,q='',cy=yr(today()),cm=mo(today()),cmode='m',cd=0,per=null,story=null,tid,tt=null;
 const load=()=>{try{const r=localStorage.getItem(K);if(r)st=clean(JSON.parse(r))}catch{saved=false}};load();
