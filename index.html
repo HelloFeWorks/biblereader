@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bible tracker</title>
+<meta name="claude:search" content="A Bible reading tracker for phones. Tap chapters in a grid to log them by day, see the percentage read of the Old and New Testament, view a color calendar of chapters per day with colors you choose, and play a Wrapped style recap of any month or year. Large color header, rounded chapter tiles, bottom tabs. Also called a Bible reading log, checklist or habit tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bible Tracker">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111416);--ink:light-dark(#14181b,#f1f3f4);--dim:light-dark(#5a646b,#a3adb3);--tile:light-dark(#eceff0,#262b2f);--line:light-dark(#dde2e4,#30363a);--c0:#a9d6e5;--c1:#4fa3c7;--c2:#1f6f9f;--c3:#0b3c5d;--t0:#000;--t1:#000;--t2:#fff;--t3:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Albert Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.wrap{max-width:640px;margin:auto;padding:0 18px}
+header{background:var(--c3);color:var(--t3);padding:26px 0 22px}
+h1{font-size:36px;line-height:1.05;font-weight:800;margin:0}h2{font-size:18px;margin:28px 0 6px}p{margin:8px 0}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.dim{color:var(--dim)}.btn{min-height:44px;padding:0 16px;border-radius:10px;background:var(--tile);font-weight:600}.main{background:var(--c2);color:var(--t2)}
+.btn:disabled{opacity:.45}
+input[type=date],input[type=search],textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;width:100%}
+header input[type=date]{width:auto;color:var(--ink)}
+.bar{height:6px;border-radius:3px;background:var(--tile);overflow:hidden}.bar i{display:block;height:100%;background:var(--c2);border-radius:3px}
+.note{background:var(--tile);border-radius:12px;padding:12px 14px;margin:16px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"></div>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0)}
+nav a{flex:1;max-width:160px;text-align:center;padding:18px 4px;text-decoration:none;color:var(--dim);font-weight:600;font-size:15px}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 3px var(--c2)}
+.book{display:block;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);min-height:48px;text-decoration:none;color:inherit}.book .bar{margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:18px 0}
+.grid button{height:54px;border-radius:10px;background:var(--tile);font-variant-numeric:tabular-nums}
+.grid .y{background:var(--c0);color:var(--t0)}.grid .d{background:var(--c2);color:var(--t2);font-weight:800}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}.key span{display:flex;gap:7px;align-items:center}.key b{width:18px;height:18px;border-radius:5px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.cal small{text-align:center;color:var(--dim)}
+.cal button{aspect-ratio:1;border-radius:9px;background:var(--tile)}.cal button:disabled{opacity:.4}.cal .now{box-shadow:inset 0 0 0 2px var(--ink);font-weight:800}
+.year{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}.year>button{text-align:left;font-weight:600;font-size:14px}
+.mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:5px;align-content:start;align-items:start;width:100%}.mini i{display:block;width:100%;padding-top:100%;border-radius:2px;background:var(--e,var(--tile))}.mini .x{background:none}
+.big{font-size:72px;line-height:1;font-weight:800}
+details{border-bottom:1px solid var(--line)}summary{display:block;position:relative;padding:12px 24px 12px 0;cursor:pointer}summary::-webkit-details-marker{display:none}summary::after{content:"+";position:absolute;right:2px;top:10px;font-size:20px;line-height:1.3;color:var(--dim)}details[open]>summary::after{content:"−"}details .p{padding-left:16px}.p{padding:8px 0}
+.lvl{display:flex;gap:10px;align-items:center;padding:6px 0}.lvl input{width:52px;height:44px;padding:2px;border:1px solid var(--line);border-radius:10px;background:none}.lvl .btn{width:44px;padding:0}.lvl span{flex:1}
+.sets{display:flex;flex-wrap:wrap;gap:8px}.sets .btn{display:flex;gap:4px;align-items:center}.sets i{width:14px;height:14px;border-radius:4px}
+#story{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;padding:18px 24px 28px}
+#story .seg{display:flex;gap:4px}#story .seg i{flex:1;height:3px;border-radius:2px;background:currentColor}
+#story .mid{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:560px;width:100%;margin:auto;font-size:20px}
+#story h2{font-size:clamp(40px,13vw,68px);line-height:1.02;font-weight:800;margin:10px 0 14px;overflow-wrap:anywhere}
+#story .tap{position:absolute;inset:80px 0 0;display:flex}#story .tap button{flex:1}
+#story button.x{align-self:flex-end;width:44px;height:44px;font-size:26px;position:relative}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;font-size:15px}.stats b{display:block;font-size:20px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;width:max-content;max-width:90vw;z-index:10}#toast:empty{display:none}
+</style>
+<nav id="nav" aria-label="Main"></nav><div id="toast" role="status"></div>
+<script>{
+const S=[['Law',0,'Genesis 50,Exodus 40,Leviticus 27,Numbers 36,Deuteronomy 34'],['History',0,'Joshua 24,Judges 21,Ruth 4,1 Samuel 31,2 Samuel 24,1 Kings 22,2 Kings 25,1 Chronicles 29,2 Chronicles 36,Ezra 10,Nehemiah 13,Esther 10'],['Poetry & Wisdom',0,'Job 42,Psalms 150,Proverbs 31,Ecclesiastes 12,Song of Solomon 8'],['Major Prophets',0,'Isaiah 66,Jeremiah 52,Lamentations 5,Ezekiel 48,Daniel 12'],['Minor Prophets',0,'Hosea 14,Joel 3,Amos 9,Obadiah 1,Jonah 4,Micah 7,Nahum 3,Habakkuk 3,Zephaniah 3,Haggai 2,Zechariah 14,Malachi 4'],['Gospels & Acts',1,'Matthew 28,Mark 16,Luke 24,John 21,Acts 28'],["Paul's Letters",1,'Romans 16,1 Corinthians 16,2 Corinthians 13,Galatians 6,Ephesians 6,Philippians 4,Colossians 4,1 Thessalonians 5,2 Thessalonians 3,1 Timothy 6,2 Timothy 4,Titus 3,Philemon 1'],['General Letters',1,'Hebrews 13,James 5,1 Peter 5,2 Peter 3,1 John 5,2 John 1,3 John 1,Jude 1'],['Revelation',1,'Revelation 22']];
+const B=[];S.forEach(([,t,l],s)=>l.split(',').forEach(x=>{const k=x.lastIndexOf(' ');B.push({id:B.length+1,n:x.slice(0,k),c:+x.slice(k+1),s,t})}));
+const PRE={Tide:['#a9d6e5','#4fa3c7','#1f6f9f','#0b3c5d'],Olive:['#d3dda0','#9db358','#66802e','#364a15'],Ember:['#ffd08a','#f79a4b','#d9572b','#8c2318'],Plum:['#ddbfe8','#b07cc6','#7d4699','#45205c']};
+// days are numbers like 20270101, always in the phone's local time
+const key=d=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),dt=k=>new Date(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100,12);
+const add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)},today=()=>key(new Date()),yr=k=>Math.floor(k/1e4),mo=k=>Math.floor(k/100)%100;
+const MON=[...Array(12)].map((_,m)=>new Date(2027,m,1).toLocaleDateString('en-US',{month:'long'})),WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const nice=k=>MON[mo(k)-1]+' '+k%100,pl=(n,w)=>n.toLocaleString('en-US')+' '+w+(n===1?'':'s');
+const pct=(a,b)=>{const v=b?a/b*100:0;return(v>99&&v<100?'99':v>=10?Math.round(v):+v.toFixed(1))+'%'};
+const weeks=(y,m)=>{const a=Array(new Date(y,m-1,1).getDay()).fill(0),n=new Date(y,m,0).getDate();for(let d=1;d<=n;d++)a.push(y*1e4+m*100+d);while(a.length<42)a.push(0);return a};
+// period: '2027', '202703' or '' for all time
+const inP=p=>r=>!p||(p.length===4?yr(r[2])===+p:Math.floor(r[2]/100)===+p);
+const title=p=>!p?'All time':p.length===4?p:MON[+p.slice(4)-1]+' '+p.slice(0,4);
+function stats(reads,p){const a=reads.filter(inP(p)),seen=new Set(a.map(r=>r[0]*1e3+r[1])),uniq={},per={},all={};seen.forEach(k=>{const b=Math.floor(k/1e3);uniq[b]=(uniq[b]||0)+1});a.forEach(r=>{per[r[2]]=(per[r[2]]||0)+1;all[r[0]]=(all[r[0]]||0)+1});
+ let best=0,run=0,prev=0;Object.keys(per).map(Number).sort((x,y)=>x-y).forEach(k=>{run=prev&&add(prev,1)===k?run+1:1;best=Math.max(best,run);prev=k});
+ return{a,per,all,best,prog:l=>[l.reduce((n,b)=>n+(uniq[b.id]||0),0),l.reduce((n,b)=>n+b.c,0)]}}
+function streak(reads,t){const s=new Set(reads.map(r=>r[2]));let d=s.has(t)?t:add(t,-1),n=0;while(s.has(d)){n++;d=add(d,-1)}return n}
+function finished(reads,p){const y=p&&p.slice(0,4),f={};reads.filter(inP(y)).forEach(([b,c,d])=>{const o=f[b]??={};o[c]=Math.min(o[c]||1e9,d)});return B.filter(b=>{const v=Object.values(f[b.id]||{});return v.length===b.c&&inP(p)([0,0,Math.max(...v)])})}
+const top=(l,f)=>l.reduce((b,x)=>f(x)>(b?f(b):0)?x:b,null);
+function slides(reads,p){const s=stats(reads,p),n=s.a.length;if(!n)return[];const o=[],cnt=l=>l.reduce((t,b)=>t+(s.all[b.id]||0),0),ot=cnt(B.filter(b=>!b.t)),tb=top(B,b=>s.all[b.id]||0),sec=top(S,x=>cnt(B.filter(b=>S[b.s]===x))),days=Object.keys(s.per).map(Number).sort((a,b)=>a-b),bd=top(days,d=>s.per[d]),w={};days.forEach(d=>{const k=dt(d).getDay();w[k]=(w[k]||0)+s.per[d]});const tw=top(Object.keys(w),k=>w[k]),fin=finished(reads,p);
+ o.push(['In '+title(p)+' you read',pl(n,'chapter'),'That covered '+pct(...s.prog(B))+' of the whole Bible.'],['Your most-read book was',tb.n,'You read '+pl(s.all[tb.id],'chapter')+' of it.'],['Your reading leaned',ot*2===n?'Right down the middle':ot*2>n?'Old Testament':'New Testament','Old '+pct(ot,n)+', New '+pct(n-ot,n)+'. Your top section was '+sec[0]+'.'],['Your biggest day was',nice(bd),'You read '+pl(s.per[bd],'chapter')+'. Overall, you read the most on '+WD[tw]+'s.'],['You showed up on',pl(days.length,'day'),'Your longest streak was '+pl(s.best,'day')+'.']);
+ if(fin.length)o.push(['You finished',pl(fin.length,'book'),fin.slice(0,6).map(b=>b.n).join(', ')+(fin.length>6?' and '+(fin.length-6)+' more.':'.')]);return o}
+const ranges=l=>{const o=[];[...new Set(l)].sort((a,b)=>a-b).forEach(c=>{const z=o[o.length-1];z&&z[1]===c-1?z[1]=c:o.push([c,c])});return o.map(([a,b])=>a===b?a:a+'–'+b).join(', ')};
+const list=(reads,d)=>B.map(b=>[b,reads.filter(r=>r[2]===d&&r[0]===b.id).map(r=>r[1])]).filter(x=>x[1].length).map(([b,l])=>b.n+' '+ranges(l));
+function clean(o){const reads=o.reads.filter(r=>Array.isArray(r)&&B[r[0]-1]&&Number.isInteger(r[1])&&r[1]>0&&r[1]<=B[r[0]-1].c&&Number.isInteger(r[2])&&key(dt(r[2]))===r[2]).map(r=>r.slice(0,3)),g=o.g||{},ok=Array.isArray(g.c)&&g.c.length===4&&g.c.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&Array.isArray(g.m)&&g.m.length===4&&g.m.every((m,i)=>Number.isInteger(m)&&(i?m>g.m[i-1]:m===1));return{reads,g:ok?{c:[...g.c],m:[...g.m]}:{c:[...PRE.Tide],m:[1,3,5,8]}}}
+if(typeof document==='undefined')globalThis.T={B,S,stats,streak,finished,slides,clean,pct,weeks,add,key,dt,ranges,list};else{
+const K='bibletracker.v1',$=i=>document.getElementById(i);let st=clean({reads:[]}),saved=true,pick=0,q='',cy=yr(today()),cm=mo(today()),cmode='m',cd=0,per=null,story=null,tid;
+const load=()=>{try{const r=localStorage.getItem(K);if(r)st=clean(JSON.parse(r))}catch{saved=false}};load();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st));saved=true}catch{saved=false}};save();
+const say=t=>{$('toast').textContent=t;clearTimeout(tid);tid=setTimeout(()=>$('toast').textContent='',2600)};
+const day=()=>pick||today(),lvl=n=>{let l=-1;st.g.m.forEach((m,i)=>{if(n>=m)l=i});return l},fill=n=>{const l=lvl(n);return l<0?'':`background:var(--c${l});color:var(--t${l})`};
+const bar=(a,b)=>`<div class="bar"><i style="width:${a?Math.max(1.5,a/b*100):0}%"></i></div>`;
+const ios=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&self===top_();function top_(){try{return window.top}catch{return null}}
+const mini=(y,m,p)=>`<div class="mini">${weeks(y,m).map(d=>d?`<i style="${fill(p[d]||0)}"></i>`:'<i class="x"></i>').join('')}</div>`;
+const iso=k=>String(k).replace(/(....)(..)(..)/,'$1-$2-$3'),route=()=>location.hash.slice(1)||'read';
+function read(){const s=stats(st.reads,String(yr(day()))),n=s.per[day()]||0;return`<header><div class="wrap"><h1>${n?pl(n,'chapter')+(pick?' on '+nice(pick):' today'):pick?nice(pick):'What did you read?'}</h1><p>${pct(...s.prog(B))} of the Bible in ${yr(day())}</p><div class="row"><label class="row">Day <input id="date" type="date" max="${iso(today())}" value="${iso(day())}"></label></div></div></header><div class="wrap">
+${saved?'':'<p class="note">This browser is blocking saved data, so your reading will be lost when you close the page. Try a normal (not private) window.</p>'}${ios?'<p class="note"><b>On iPhone, do this first:</b> in Safari, tap Share, then Add to Home Screen, and open it from there. Reading you log here won’t carry over to the Home Screen version.</p>':''}
+${n?'<p><button class="btn main" data-a="share">Share with your group</button></p>':''}<p><input id="q" type="search" placeholder="Find a book" aria-label="Find a book" value="${q.replace(/[&<"]/g,'')}"></p><div id="books">${books(s)}</div></div>`}
+function books(s){const o=S.map(([name],i)=>{const l=B.filter(b=>b.s===i&&b.n.toLowerCase().includes(q.toLowerCase().trim()));return l.length?`<h2>${name}</h2>`+l.map(b=>{const[a,c]=s.prog([b]);return`<a class="book" href="#book-${b.id}"><div class="row"><span>${b.n}</span><span class="dim">${a===c?'Finished':a+'/'+c}</span></div>${a?bar(a,c):''}</a>`}).join(''):''}).join('');return o||'<p class="dim">No book matches that.</p>'}
+function book(id){const b=B[id-1],y=yr(day()),l=st.reads.filter(r=>r[0]===id),d=new Set(l.filter(r=>r[2]===day()).map(r=>r[1])),a=new Set(l.filter(r=>yr(r[2])===y).map(r=>r[1])),w=pick?nice(pick):'today';return`<header><div class="wrap"><a href="#read" style="color:inherit;display:inline-block;padding:6px 0 12px">All books</a><h1>${b.n}</h1><p>${a.size} of ${pl(b.c,'chapter')} read in ${y}</p></div></header><div class="wrap"><p>Tap a chapter to log it for <b>${w}</b>. Tap again to undo.</p><div class="grid">${[...Array(b.c)].map((_,i)=>{const c=i+1,k=d.has(c)?'d':a.has(c)?'y':'';return`<button id="c${c}" class="${k}" data-a="ch" data-v="${c}" aria-pressed="${d.has(c)}" aria-label="Chapter ${c}${k==='y'?', read on another day':''}">${c}</button>`}).join('')}</div><div class="key"><span><b style="background:var(--c2)"></b>Read ${pick?'on '+w:w}</span><span><b style="background:var(--c0)"></b>Another day this year</span></div><p class="row" style="margin-top:20px"><button class="btn" data-a="rest" ${a.size===b.c?'disabled':''}>Mark the rest as read</button>${d.size?'<button class="btn main" data-a="share">Share</button>':''}</p></div>`}
+function calendar(){const p=stats(st.reads,String(cy)).per,t=today(),max=cmode==='y'?cy>=yr(t):cy*100+cm>=Math.floor(t/100),dl=cd?list(st.reads,cd):[];return`<header><div class="wrap row"><button class="btn" style="background:#fff2;min-width:44px" data-a="mv" data-v="-1" aria-label="Previous">‹</button><h1 style="font-size:28px;text-align:center">${cmode==='y'?cy:MON[cm-1]+' '+cy}</h1><button class="btn" style="background:#fff2;min-width:44px" data-a="mv" data-v="1" aria-label="Next" ${max?'disabled':''}>›</button></div></header><div class="wrap"><p class="row"><button class="btn ${cmode==='m'?'main':''}" style="flex:1" data-a="mode" data-v="m">Month</button><button class="btn ${cmode==='y'?'main':''}" style="flex:1" data-a="mode" data-v="y">Year</button></p>
+${cmode==='y'?`<div class="year">${MON.map((m,i)=>`<button data-a="month" data-v="${i+1}" ${cy*100+i+1>Math.floor(t/100)?'disabled style="opacity:.45"':''}>${m.slice(0,3)}${mini(cy,i+1,p)}</button>`).join('')}</div>`:`<div class="cal">${[...'SMTWTFS'].map(x=>`<small>${x}</small>`).join('')}${weeks(cy,cm).map(d=>d?`<button data-a="day" data-v="${d}" class="${d===t?'now':''}" style="${fill(p[d]||0)}" ${d>t?'disabled':''} aria-label="${nice(d)}, ${pl(p[d]||0,'chapter')}">${d%100}</button>`:'<span></span>').join('')}</div>`}
+${cd&&cmode==='m'?`<div class="note"><b>${nice(cd)}</b><br>${dl.join('; ')||'Nothing logged.'}<br><button class="btn" style="background:var(--bg);margin-top:8px" data-a="edit">Add or change reading</button></div>`:''}
+<h2>Color guide</h2><p class="dim">Chapters per day. Tap a color to change it.</p>${st.g.m.map((m,i)=>`<div class="lvl"><input type="color" id="col${i}" value="${st.g.c[i]}" aria-label="Color ${i+1}"><span>${i?'From '+m+' chapters':'From 1 chapter'}</span>${i?`<button class="btn" data-a="min" data-v="${i},-1" aria-label="Fewer" ${m-1<=st.g.m[i-1]?'disabled':''}>−</button><button class="btn" data-a="min" data-v="${i},1" aria-label="More" ${m+1>=(st.g.m[i+1]||51)?'disabled':''}>+</button>`:''}</div>`).join('')}<div class="sets">${Object.keys(PRE).map(k=>`<button class="btn" data-a="pre" data-v="${k}">${PRE[k].map(c=>`<i style="background:${c}"></i>`).join('')} ${k}</button>`).join('')}</div></div>`}
+function progress(){const y=String(yr(today())),p=per===null?y:per,s=stats(st.reads,p),[a,c]=s.prog(B),left=Math.round((dt(+(y+'1231'))-dt(today()))/864e5)+1,ys=[...new Set([y,...st.reads.map(r=>String(yr(r[2])))])].sort().reverse(),line=(n,l)=>{const[x,z]=s.prog(l);return`<div class="row"><span>${n}</span><span><span class="dim" style="font-size:14px">${x}/${z}</span> <b>${pct(x,z)}</b></span></div>${bar(x,z)}`};return`<header><div class="wrap"><div class="big">${pct(a,c)}</div><p>${a} of ${pl(c,'chapter')}, ${p||'all time'}</p></div></header><div class="wrap"><p class="sets">${[...ys,''].map(v=>`<button class="btn ${v===p?'main':''}" data-a="per" data-v="${v}">${v||'All time'}</button>`).join('')}</p>${p===y&&a<c?`<p class="row"><span>To finish by December 31</span><b>${((c-a)/left).toFixed(1)} a day</b></p>`:''}<p class="row"><span>Current streak</span><b>${pl(streak(st.reads,today()),'day')}</b></p><p class="row"><span>Longest streak</span><b>${pl(s.best,'day')}</b></p>${['Old Testament','New Testament'].map((n,t)=>`<h2>${n}</h2>${line('All of it',B.filter(b=>b.t===t))}${S.map(([sn,st2],i)=>st2===t?`<details><summary>${line(sn,B.filter(b=>b.s===i))}</summary>${B.filter(b=>b.s===i).map(b=>`<div class="p">${line(b.n,[b])}</div>`).join('')}</details>`:'').join('')}`).join('')}
+<h2>Backup</h2><p class="dim">Your reading is saved only on this phone. Copy a backup now and then and text it to yourself.</p><p class="sets"><button class="btn" data-a="copy">Copy backup</button><button class="btn" data-a="restore">Restore</button></p><div id="rb" hidden><textarea id="rt" rows="4" aria-label="Paste your backup" placeholder="Paste your backup here"></textarea><p><button class="btn main" data-a="dorestore">Replace my reading with this</button></p></div></div>`}
+function wrapped(){const ps={};st.reads.forEach(r=>{const y=String(yr(r[2])),m=String(Math.floor(r[2]/100));ps[y]=(ps[y]||0)+1;ps[m]=(ps[m]||0)+1});const t=today(),ord=Object.keys(ps).sort((a,b)=>b.slice(0,4)-a.slice(0,4)||(a.length-b.length)||b-a);return`<header><div class="wrap"><h1>Wrapped</h1><p>Your reading, one month or year at a time.</p></div></header><div class="wrap">${ord.map(p=>`<button class="book" data-a="play" data-v="${p}"><div class="row"><span><b>${title(p)}</b><br><span class="dim">${pl(ps[p],'chapter')}${p===String(yr(t))||+p===Math.floor(t/100)?' so far':''}</span></span><span class="btn main" style="display:grid;place-items:center">Play</span></div></button>`).join('')||'<p class="note">Log a chapter and your first Wrapped shows up here.</p>'}</div>`}
+function play(){const old=$('story');if(old)old.remove();if(!story)return;const{p,i}=story,sl=slides(st.reads,p),last=i===sl.length,s=stats(st.reads,p),l=[3,1,2,0][i%4],tb=top(B,b=>s.all[b.id]||0),e=document.createElement('div');e.id='story';e.setAttribute('role','dialog');e.setAttribute('aria-label','Wrapped');e.style=last?'background:#14161a;color:#fff;--e:#ffffff1f':`background:var(--c${l});color:var(--t${l})`;
+ e.innerHTML=`<div class="seg">${[...Array(sl.length+1)].map((_,k)=>`<i style="opacity:${k<=i?1:.3}"></i>`).join('')}</div><button class="x" data-a="close" aria-label="Close" style="z-index:1">×</button><div class="mid">${last?`<b style="font-size:34px;margin-bottom:16px">${title(p)}</b>${p.length===4?`<div class="year" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">${MON.map((_,m)=>mini(+p,m+1,s.per)).join('')}</div>`:`<div style="max-width:280px">${mini(+p.slice(0,4),+p.slice(4),s.per)}</div>`}<div class="stats"><span>Chapters<b>${s.a.length}</b></span><span>Days<b>${Object.keys(s.per).length}</b></span><span>Longest streak<b>${pl(s.best,'day')}</b></span><span>Top book<b>${tb.n}</b></span></div><p style="font-size:14px;opacity:.7;margin-top:20px">Screenshot this to share it.</p>`:`<div>${sl[i][0]}</div><h2>${sl[i][1]}</h2><div>${sl[i][2]}</div>`}</div><div class="tap"><button data-a="back" aria-label="Back"></button><button data-a="next" aria-label="Next"></button></div>`;document.body.append(e)}
+const theme=()=>st.g.c.forEach((c,i)=>{const v=[1,3,5].map(k=>{const x=parseInt(c.slice(k,k+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});document.documentElement.style.setProperty('--c'+i,c);document.documentElement.style.setProperty('--t'+i,.2126*v[0]+.7152*v[1]+.0722*v[2]>.179?'#000':'#fff')});
+function draw(){theme();const r=route(),m=/^book-(\d+)$/.exec(r),id=m&&+m[1],f=document.activeElement?.id,o=[...document.querySelectorAll('#app details')].map(d=>d.open);$('app').innerHTML=id&&B[id-1]?book(id):r==='calendar'?calendar():r==='progress'?progress():r==='wrapped'?wrapped():read();if(r==='progress')document.querySelectorAll('#app details').forEach((d,i)=>d.open=!!o[i]);$('nav').innerHTML=[['read','Read'],['calendar','Calendar'],['progress','Progress'],['wrapped','Wrapped']].map(([h,n])=>`<a href="#${h}" ${h===r||(h==='read'&&id)?'aria-current="page"':''}>${n}</a>`).join('');if(f)$(f)?.focus({preventScroll:true})}
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch{say('Copying was blocked by this browser')}};
+const act={
+ ch(v){const b=+route().slice(5),c=+v,d=day(),n=st.reads.length;st.reads=st.reads.filter(r=>!(r[0]===b&&r[1]===c&&r[2]===d));if(st.reads.length===n)st.reads.push([b,c,d]);save();draw()},
+ rest(){const b=+route().slice(5),d=day(),h=new Set(st.reads.filter(r=>r[0]===b&&yr(r[2])===yr(d)).map(r=>r[1]));for(let c=1;c<=B[b-1].c;c++)if(!h.has(c))st.reads.push([b,c,d]);save();draw()},
+ async share(){const d=day(),t=`I read ${list(st.reads,d).join('; ')} ${pick?'on '+nice(d):'today'}. ${pct(...stats(st.reads,String(yr(d))).prog(B))} of the Bible so far in ${yr(d)}.`;if(navigator.share)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}copy(t,'Copied. Paste it in your group chat.')},
+ mode(v){cmode=v;cd=0;draw()},month(v){cm=+v;cmode='m';cd=0;draw()},day(v){cd=+v;draw()},edit(){pick=cd===today()?0:cd;location.hash='read'},
+ mv(v){cd=0;if(cmode==='y'){cy+=+v;if(cy===yr(today()))cm=Math.min(cm,mo(today()))}else{const k=cy*12+cm-1+ +v;cy=Math.floor(k/12);cm=k%12+1}draw()},
+ min(v){const[i,n]=v.split(',').map(Number);st.g.m[i]+=n;save();draw()},pre(v){st.g.c=[...PRE[v]];save();draw()},per(v){per=v;draw()},
+ copy(){copy(JSON.stringify(st),'Backup copied. Paste it somewhere safe.')},restore(){$('rb').hidden=!$('rb').hidden},
+ dorestore(){try{const o=JSON.parse($('rt').value);if(!Array.isArray(o.reads))throw 0;st=clean(o);save();draw();say('Restored '+pl(st.reads.length,'chapter'))}catch{say('That doesn’t look like a backup')}},
+ play(v){story={p:v,i:0};play()},close(){story=null;play()},back(){story.i=Math.max(0,story.i-1);play()},next(){if(++story.i>slides(st.reads,story.p).length)story=null;play()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset.v)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('books').innerHTML=books(stats(st.reads,String(yr(day()))))}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='date'&&t.value){const k=+t.value.replace(/-/g,'');if(k<=today()){pick=k===today()?0:k}draw()}else if(t.type==='color'){st.g.c[+t.id.slice(3)]=t.value;save();draw()}});
+document.addEventListener('keydown',e=>{if(!story)return;if(e.key==='Escape')act.close();if(e.key==='ArrowRight')act.next();if(e.key==='ArrowLeft')act.back()});
+addEventListener('hashchange',()=>{draw();scrollTo(0,0)});
+// another tab may have saved, and the date may have changed, while this was in the background
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!['q','rt'].includes(document.activeElement?.id)){load();draw()}});
+addEventListener('storage',e=>{if(e.key===K){load();draw()}});
+window.claude?.hot?.snapshot(()=>({pick,q,rt:$('rt')?.value||''}));
+const start=d=>{pick=d?.pick||0;q=d?.q||'';draw();if(d?.rt&&$('rt')){$('rb').hidden=false;$('rt').value=d.rt}};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}}</script></body></html>
