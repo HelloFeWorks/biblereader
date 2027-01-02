@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Bible tracker</title>
+<title>Spurred: Read the Bible Together</title>
 <meta name="claude:search" content="A Bible reading tracker for phones, with a shelf of 66 colored book spines that fills in as you read. Tap chapters in a grid to log them by day, see the percentage read of the Old and New Testament, view a color calendar of chapters per day with colors you choose, and play a Wrapped style recap of any month or year. A settings tab holds the colors, light or dark look, and backup. Large color header, rounded chapter tiles, bottom tabs. Also called a Bible reading log, checklist or habit tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1b4332"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bible Tracker">
+<meta name="apple-mobile-web-app-title" content="Spurred">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=2"><link rel="icon" href="icon.png?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&display=swap">
 <style>
@@ -189,7 +189,7 @@ function cheer([name,size],y){$('cheer')?.remove();const s=stats(st.reads,y),n=B
   x.clearRect(0,0,W,H);P=P.filter(p=>(p.l-=.016*f)>0);for(const p of P){p.u*=.975**f;p.v=p.v*.975**f+.06*k*f;p.x+=p.u*f;p.y+=p.v*f;x.globalAlpha=p.l;x.fillStyle=p.C;x.beginPath();x.arc(p.x,p.y,2.4*k,0,7);x.fill()}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 const LOGO=`<svg class="logo" viewBox="0 0 24 24" aria-hidden="true">${[[0,2,8],[5,5,5],[1,8,9],[6,11,13]].map(([c,x,y])=>`<rect x="${x*1.5}" y="${y}" width="3.6" height="${21-y}" rx=".8" fill="${SC[c]}"/>`).join('')}</svg>`;
 // the same ribbon on every screen: app name or a way back on the left, settings on the right
-function ribbon(r,id){const b=id?['read','All books']:r==='wrapped'?['progress','Progress']:r==='options'?[from,'Back']:null;$('top').innerHTML=`<div class="wrap">${b?`<a href="#${b[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${b[1]}</a>`:`<b>${LOGO}Bible Tracker</b>`}${r&&r!=='options'?`<a class="gear" href="#options" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.options}</svg></a>`:''}</div>`}
+function ribbon(r,id){const b=id?['read','All books']:r==='wrapped'?['progress','Progress']:r==='options'?[from,'Back']:null;$('top').innerHTML=`<div class="wrap">${b?`<a href="#${b[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${b[1]}</a>`:`<b>${LOGO}Spurred</b>`}${r&&r!=='options'?`<a class="gear" href="#options" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.options}</svg></a>`:''}</div>`}
 let last='';function draw(){theme();if(st.goal===null&&!ios){ribbon('');$('bar').textContent='';$('app').innerHTML=welcome();$('nav').hidden=true;return}$('nav').hidden=false;const r=route(),m=/^book-(\d+)$/.exec(r),id=m&&+m[1],f=document.activeElement?.id,o=[...document.querySelectorAll('#app details')].map(d=>d.open);$('app').innerHTML=id&&B[id-1]?book(id):r==='calendar'?calendar():r==='progress'?progress():r==='wrapped'?wrapped():r==='options'?options():r==='groups'?groups():read();ribbon(r,id);$('bar').replaceChildren(...document.querySelectorAll('#app .send'));if(r===last)document.querySelectorAll('#app details').forEach((d,i)=>d.open=!!o[i]);$('nav').innerHTML=[['read','Read'],['calendar','Calendar'],['progress','Progress'],['groups','Groups']].map(([h,n])=>`<a href="#${h}" ${h===r||(h==='read'&&id)||(h==='progress'&&r==='wrapped')?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[h]}</svg>${n}</a>`).join('');if(f)$(f)?.focus({preventScroll:true});if(r!=='options')from=r;last=r;ask()}
 const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok);return true}catch{say('Copying was blocked by this browser')}};
 const act={

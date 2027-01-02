@@ -1,6 +1,6 @@
 {
-  "name": "Bible Tracker",
-  "short_name": "Bible Tracker",
+  "name": "Spurred: Read the Bible Together",
+  "short_name": "Spurred",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
