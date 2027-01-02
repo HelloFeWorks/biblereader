@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Spurred: security check</title>
+<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.5 system-ui,sans-serif}main{max-width:640px;margin:auto;padding:24px 18px}h1{font-size:28px;margin:0 0 6px}li{margin:6px 0}#sum{font-size:20px;font-weight:700;margin:16px 0}.bad{color:#d3302f}ul{padding-left:20px}</style></head><body><main>
+<p><a href="./">‹ Back to Spurred</a></p><h1>Security check</h1><p>Tries to break into the database as you, and as a stranger. Everything here should be blocked, except using your own records.</p><p id="sum" role="status">Checking…</p><ul id="out"></ul></main>
+<script type="module">
+import { lab as L } from './account.js?v=1';
+const out = document.getElementById('out'), sum = document.getElementById('sum');let bad = 0, n = 0;
+const note = (name, ok, why) => { n++; if (!ok) bad++; const li = document.createElement('li'); li.textContent = (ok ? '✓ ' : '✗ ') + name + (ok ? '' : ': ' + why); if (!ok) li.className = 'bad'; out.append(li); };
+const blocked = async (name, fn) => { try { await fn(); note(name + ' is blocked', false, 'it went through'); } catch (e) { note(name + ' is blocked', e.code === 'permission-denied', e.code || e.message); } };
+const works = async (name, fn) => { try { await fn(); note(name + ' works', true); } catch (e) { note(name + ' works', false, e.code || e.message); } };
+const me = await L.me();
+if (!me) sum.textContent = 'Sign in first (Settings in the app), then open this page again.';
+else {
+  const d = (...p) => L.doc(L.db, ...p), t = () => L.serverTimestamp(), mine = d('users', me, 'days', '20990101'), other = 'someone-else-' + Math.random().toString(36).slice(2);
+  await works('Saving my own day', () => L.setDoc(mine, { c: [], p: [], t: t() }));
+  await works('Reading my own day', () => L.getDoc(mine));
+  await works('Listing my own days', () => L.getDocs(L.collection(L.db, 'users', me, 'days')));
+  await works('Reading my own settings', () => L.getDoc(d('users', me)));
+  await blocked('Listing every user', () => L.getDocs(L.collection(L.db, 'users')));
+  await blocked('Reading someone else’s settings', () => L.getDoc(d('users', other)));
+  await blocked('Listing someone else’s reading', () => L.getDocs(L.collection(L.db, 'users', other, 'days')));
+  await blocked('Reading one day of someone else’s', () => L.getDoc(d('users', other, 'days', '20270101')));
+  await blocked('Writing into someone else’s reading', () => L.setDoc(d('users', other, 'days', '20270101'), { c: ['43.3'], p: [], t: t() }));
+  await blocked('Changing someone else’s settings', () => L.setDoc(d('users', other), { s: '{}', t: t() }));
+  await blocked('Deleting someone else’s reading', () => L.deleteDoc(d('users', other, 'days', '20270101')));
+  await blocked('Adding a hidden field', () => L.setDoc(mine, { c: [], p: [], t: t(), admin: true }));
+  await blocked('Saving the wrong kind of data', () => L.setDoc(mine, { c: 'everything', p: [], t: t() }));
+  await blocked('Saving a giant record', () => L.setDoc(mine, { c: Array.from({ length: 1500 }, (_, i) => 'x' + i), p: [], t: t() }));
+  await blocked('Faking the time', () => L.setDoc(mine, { c: [], p: [], t: L.Timestamp.fromMillis(0) }));
+  await blocked('Saving a made-up day', () => L.setDoc(d('users', me, 'days', 'hello'), { c: [], p: [], t: t() }));
+  await blocked('Saving oversized settings', () => L.setDoc(d('users', me), { s: 'x'.repeat(5000), t: t() }));
+  await blocked('Creating a new collection', () => L.setDoc(d('anything', 'here'), { a: 1 }));
+  await blocked('Reading a made-up collection', () => L.getDocs(L.collection(L.db, 'anything')));
+  await works('Cleaning up after this test', () => L.deleteDoc(mine));
+  // and as a stranger who isn't signed in at all
+  const base = 'https://firestore.googleapis.com/v1/projects/spurred-feworks/databases/(default)/documents/';
+  for (const [name, p] of [['A stranger listing users', 'users'], ['A stranger reading my settings', 'users/' + me], ['A stranger reading my days', 'users/' + me + '/days']]) { const r = await fetch(base + p).catch(() => null); note(name + ' is blocked', r?.status === 403, r ? 'status ' + r.status : 'no answer'); }
+  sum.textContent = bad ? bad + ' of ' + n + ' checks need attention' : 'All ' + n + ' checks passed';if (bad) sum.className = 'bad';
+}
+</script></body></html>

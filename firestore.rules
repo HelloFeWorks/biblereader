@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // Your settings: readable and writable only by you
+    match /users/{uid} {
+      allow get, delete: if isMe(uid);
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['s', 't'])
+        && request.resource.data.s is string
+        && request.resource.data.s.size() < 2000
+        && request.resource.data.t == request.time;
+
+      // Your reading, one record per day: readable and writable only by you
+      match /days/{day} {
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid)
+          && day.matches('^20[0-9]{6}$')
+          && request.resource.data.keys().hasOnly(['c', 'p', 't'])
+          && request.resource.data.c is list
+          && request.resource.data.c.size() <= 1189
+          && request.resource.data.p is list
+          && request.resource.data.p.size() <= 500
+          && request.resource.data.t == request.time;
+      }
+    }
+
+    // Everything else is closed
+    match /{document=**} { allow read, write: if false; }
+  }
+}
